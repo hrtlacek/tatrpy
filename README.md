@@ -2,7 +2,7 @@
 
 A Task Tracker based on: https://github.com/tsoding/tatr
 
-![image.png](example image)
+![example image](image.png)
 
 ## Install
 Install uv if you dont have it an then:
