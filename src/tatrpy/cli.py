@@ -35,12 +35,11 @@ def main():
     mode = args.mode
     cwd = os.getcwd()
 
-    isTatrDir = False
+    isTatrDir, tasksdir = tl.checkIfTatrFolder(cwd)
 
-    if tl.checkIfTatrFolder(cwd):
-        isTatrDir = True
+    if isTatrDir:
         logging.debug("Is tatr dir.")
-        tasksdir = os.path.join(cwd, "TASKS")
+        tasksdir = os.path.join(cwd, tasksdir)
 
     if mode == "ls":
         if not isTatrDir:
@@ -48,7 +47,8 @@ def main():
             sys.exit()
 
         TM = tl.TaskManager(tasksdir)
-        TM.printList()
+        # TM.printList()
+        TM.prettyPrint()
 
     elif mode == "new":
         print(args.tags)

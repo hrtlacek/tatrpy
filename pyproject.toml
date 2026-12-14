@@ -11,6 +11,7 @@ dependencies = [
     "pandas",
     "plotext",
     "numpy",
+    "rich"
 ]
 license = "MIT"
 

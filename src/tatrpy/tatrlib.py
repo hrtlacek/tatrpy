@@ -6,6 +6,11 @@ import pandas as pd
 import plotext as plt
 import numpy as np
 
+
+from rich.console import Console
+from rich.table import Table
+from rich.text import Text
+
 # logging.basicConfig(level=logging.DEBUG)
 
 
@@ -30,7 +35,13 @@ def checkIfTatrFolder(folder):
     Checks if a folder contains a TASKS directory
     """
     ls = os.listdir(folder)
-    return "TASKS" in ls
+    tfolder = ""
+    if "TASKS" in ls:
+        return True, "TASKS"
+    elif "tasks" in ls:
+        return True, "tasks"
+    else:
+        return False, ""
 
 
 def makeTask(name, priority, tags):
@@ -89,6 +100,57 @@ class TaskManager:
 
     def printList(self):
         print(self.df.sort_values(["prio", "id"], ascending=[False, True]))
+        return
+
+    def prettyPrint(self):
+        console = Console()
+        maxChars = 30
+
+        table = Table(
+            show_header=True,
+            header_style="bold cyan",
+            show_lines=True,
+            border_style="dim",
+            expand=False,
+        )
+
+        sortedDf = self.df.sort_values(["prio", "id"], ascending=[False, True])
+
+        for col in sortedDf.columns:
+            table.add_column(str(col), overflow="ellipsis")
+
+        for _, row in sortedDf.iterrows():
+            cells = []
+
+            for col, value in row.items():
+                if col == "tags":
+                    text = ", ".join(list(value))
+                else:
+                    text = str(value)
+
+                # Truncate long text
+                if len(text) > maxChars:
+                    text = text[: maxChars - 3] + "..."
+
+                # Conditional coloring
+                if col == "status":
+                    if value == "CLOSED":
+                        style = "green"
+                    elif value == "OPEN":
+                        style = "bold red"
+                    else:
+                        style = "yellow"
+                if col == "prio":
+                    if int(value) > 70:
+                        style = "red"
+                else:
+                    style = "white"
+
+                cells.append(Text(text, style=style))
+
+            table.add_row(*cells)
+
+        console.print(table)
         return
 
     def plotScatter(self):
