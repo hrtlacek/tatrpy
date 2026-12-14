@@ -17,9 +17,11 @@ def main():
         prog="tatrpy", description="tasktracker in python", epilog="Based on tatr."
     )
 
-    subparsers = parser.add_subparsers(dest="mode", required=True)
+    subparsers = parser.add_subparsers(
+        dest="mode", required=True, help="Mode to choose from"
+    )
 
-    parser_new = subparsers.add_parser("new")
+    parser_new = subparsers.add_parser("new", help="Creates a new Task")
     parser_new.add_argument(
         "-t", "--tag", action="append", help="Add a tag", dest="tags"
     )
@@ -33,13 +35,16 @@ def main():
     )
     parser_init = subparsers.add_parser("init", help="Initialize TASKS directory")
     parser_close = subparsers.add_parser(
-        "close", help="Close a task by searchterm or folder"
+        "close", help="Close a task by searchterm (can be id) or folder"
     )
     parser_search = subparsers.add_parser(
         "search", help="Search for a task by keyword."
     )
 
-    parser_show = subparsers.add_parser("show")  # show a task
+    parser_show = subparsers.add_parser(
+        "show",
+        help="Show a task's markdown rendered in terminal. Use keyword, id or folder to pick.",
+    )  # show a task
     parser_show.add_argument("term", help="search term to look for.")
 
     parser_search.add_argument("term", help="search term to look for.")
@@ -54,6 +59,23 @@ def main():
         dest="all",
         action="store_true",
     )
+
+    parser_ls.add_argument(
+        "-t",
+        "--time",
+        help="sort by time",
+        action="store_true",
+        dest="timeSort",
+    )
+
+    parser_ls.add_argument(
+        "-n",
+        "--num",
+        help="limit the number of rows",
+        type=int,
+        dest="numRows",
+    )
+    parser_ls.add_argument("-f", "--filter", help="filter by tag", dest="filterTag")
 
     args = parser.parse_args()
 
@@ -73,13 +95,21 @@ def main():
         TM = tl.TaskManager(tasksdir)
 
     if mode == "ls":
-        TM.prettyPrint(filterClosed=not args.all)
+        sortBy = None
+        if args.timeSort:
+            sortBy = "id"
+        TM.prettyPrint(
+            filterClosed=not args.all,
+            N=args.numRows,
+            sortBy=sortBy,
+            filterTag=args.filterTag,
+        )
+        allTags = TM.getAllTags()
+        print("Tags Present:", allTags)
 
     elif mode == "new":
-        print(args.tags)
         T = tl.Task(tasksdir)
         T.newTask(args.name, args.prio, args.effort, args.tags)
-        time.sleep(0.1)
         subprocess.run(["/usr/bin/nvim", T.mdPath])
         print(T)
 

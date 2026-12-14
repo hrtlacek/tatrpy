@@ -101,6 +101,15 @@ class TaskManager:
         print(self.df.sort_values(["prio", "id"], ascending=[False, True]))
         return
 
+    def getAllTags(self) -> list:
+        allTags = []
+
+        for _, r in self.df.iterrows():
+            tags = r.tags
+            for t in tags:
+                allTags.append(t)
+        return list(set(allTags))
+
     def search(self, term):
         mask = (
             self.df.astype(str)
@@ -130,7 +139,7 @@ class TaskManager:
             T = Task(self.rootDir, id)
             return T, unique
 
-    def prettyPrint(self, filterClosed=True):
+    def prettyPrint(self, filterClosed=True, N=None, sortBy=None, filterTag=None):
         console = Console()
         maxChars = 30
 
@@ -142,17 +151,25 @@ class TaskManager:
             expand=False,
         )
 
-        sortedDf = self.df.sort_values(["prio", "id"], ascending=[False, True])
+        if sortBy is not None:
+            sortedDf = self.df.sort_values([sortBy], ascending=[False])
+        else:
+            sortedDf = self.df.sort_values(["prio", "id"], ascending=[False, True])
+
+        # if N is not None:
+        #    sortedDf = sortedDf.iloc[0:N]
 
         for col in sortedDf.columns:
             table.add_column(str(col), overflow="ellipsis")
 
+        numRows = 0
         for _, row in sortedDf.iterrows():
             cells = []
 
             for col, value in row.items():
                 if col == "tags":
                     text = ", ".join(list(value))
+                    tags = text
                 else:
                     text = str(value)
 
@@ -175,11 +192,16 @@ class TaskManager:
                 else:
                     style = "white"
                 cells.append(Text(text, style=style))
-            if filterClosed:
-                if thisStatus.strip().lower() == "open":
-                    table.add_row(*cells)
-            else:
-                table.add_row(*cells)
+
+            if (N is None) or numRows < N:
+                if filterTag is None or filterTag in tags:
+                    if filterClosed:
+                        if thisStatus.strip().lower() == "open":
+                            table.add_row(*cells)
+                            numRows += 1
+                    else:
+                        table.add_row(*cells)
+                        numRows += 1
 
         console.print(table)
         return
@@ -191,18 +213,23 @@ class TaskManager:
         yArr = np.array(self.df.prio)
         xArr = np.array(self.df.effort)
 
-        sig = fig.signal(xArr, yArr)
+        marker = plt.marker("hd", pixel="red")
+
+        sig = fig.signal(xArr, yArr, marker=marker)
 
         fig.draw(sig)
         nRows = len(self.df)
         for i in range(nRows):
-            thisText = str(self.df.loc[i]["name"])
+            thisText = plt.colorize(str(self.df.loc[i]["name"]), "red")
             textsignal = fig.text(
                 float(xArr[i]), float(yArr[i]) - 1, thisText, alignment="left"
             )
             fig.draw(textsignal)
         fig.label("effort", axis="x")
         fig.label("priority", axis="y")
+
+        fig.ruler("x").lim(0, 110)
+        fig.ruler("y").lim(0, 110)
         fig.show()
 
         return
@@ -357,7 +384,14 @@ class Task:
             self.effort = 99
 
         try:
-            self.tags = lines[4].split()[2:]
+            self.tags = []
+
+            tagLine = lines[4]
+
+            if "," in tagLine:  # support for original tatr
+                self.tags = tagLine.split()[2].split(",")
+            else:  # support for current space divided tags.
+                self.tags = tagLine.split()[2:]
 
             logging.debug(f"Parsed Tags: {self.tags}")
         except:
