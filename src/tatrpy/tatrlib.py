@@ -94,11 +94,21 @@ class TaskManager:
     def plotScatter(self):
         fig = plt.figure
         fig.theme("dark")
-        xArr = np.array(self.df.prio)
-        yArr = np.array(self.df.effort)
+        yArr = np.array(self.df.prio)
+        xArr = np.array(self.df.effort)
 
         sig = fig.signal(xArr, yArr)
+
         fig.draw(sig)
+        nRows = len(self.df)
+        for i in range(nRows):
+            thisText = str(self.df.loc[i]["name"])
+            textsignal = fig.text(
+                float(xArr[i]), float(yArr[i]) - 1, thisText, alignment="left"
+            )
+            fig.draw(textsignal)
+        fig.label("effort", axis="x")
+        fig.label("priority", axis="y")
         fig.show()
 
         return
@@ -249,4 +259,4 @@ if __name__ == "__main__":
     # T = Task("./TASKS")
     # T.newTask("new task", 60, 30, ["bug", "feature"])
     # T.parseTask("20261213-16_8_47")
-    tm = TaskManager("./TASKS")
+    tm = TaskManager("../../TASKS")
