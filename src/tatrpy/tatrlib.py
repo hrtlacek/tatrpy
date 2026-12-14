@@ -1,0 +1,252 @@
+import datetime
+import os
+import logging
+from typing import override
+import pandas as pd
+import plotext as plt
+import numpy as np
+
+# logging.basicConfig(level=logging.DEBUG)
+
+
+def huuid():
+    utcnow = datetime.datetime.now(datetime.UTC)
+    id = (
+        str(utcnow.year)
+        + f"{utcnow.month:02d}"
+        + f"{utcnow.day:02d}"
+        + "-"
+        + f"{utcnow.hour:02d}"
+        + "_"
+        + f"{utcnow.minute:02d}"
+        + "_"
+        + f"{utcnow.second:02d}"
+    )
+    return id
+
+
+def checkIfTatrFolder(folder):
+    """
+    Checks if a folder contains a TASKS directory
+    """
+    ls = os.listdir(folder)
+    return "TASKS" in ls
+
+
+def makeTask(name, priority, tags):
+    """
+    Creates a new task
+    """
+    return
+
+
+def closeTask():
+    return
+
+
+def searchTask():
+    return
+
+
+def recentlyClosed():
+    return
+
+
+def recentTasks():
+    return
+
+
+def editTask():
+    return
+
+
+class TaskManager:
+    def __init__(self, rootDir) -> None:
+        self.rootDir = rootDir
+        self.taskList = []
+        self.df = pd.DataFrame(
+            columns=["id", "name", "status", "prio", "effort", "tags", "description"],
+        )
+        self.collectTasks()
+
+    def collectTasks(self):
+        taskDirs = os.listdir(self.rootDir)
+        for i, t in enumerate(taskDirs):
+            T = Task(self.rootDir)
+            success = T.parseTask(t)
+            if success:
+                self.taskList.append(T)
+                self.df.loc[len(self.df)] = [
+                    T.id,
+                    T.name,
+                    T.status,
+                    T.prio,
+                    T.effort,
+                    T.tags,
+                    T.description,
+                ]
+        return
+
+    def printList(self):
+        print(self.df.sort_values(["prio", "id"], ascending=[False, True]))
+        return
+
+    def plotScatter(self):
+        fig = plt.figure
+        fig.theme("dark")
+        xArr = np.array(self.df.prio)
+        yArr = np.array(self.df.effort)
+
+        sig = fig.signal(xArr, yArr)
+        fig.draw(sig)
+        fig.show()
+
+        return
+
+
+class Task:
+    def __init__(self, rootDir, id=None):
+        """
+        The root dir is the 'TASKS' directory.
+        """
+        self.rootDir = os.path.abspath(rootDir)
+        self.id = id
+        self.status = "OPEN"
+        self.direxists = False
+        self.rootOK = os.path.exists(self.rootDir) and os.path.isdir(self.rootDir)
+
+        if id is not None:
+            self.dirPath = os.path.join(self.rootDir, self.id)
+            self.direxists = os.path.exists(self.dirPath)
+            logging.debug("Path exists: " + str(self.direxists))
+            if not self.direxists:
+                self.createDir()
+        return
+
+    def stringRep(self) -> str:
+        s = f"{self.name},[{self.status}] \t ID: {self.id}, \t P: {self.prio}"
+        return s
+
+    @override
+    def __str__(self) -> str:
+        return self.stringRep()
+
+    @override
+    def __repr__(self) -> str:
+        return self.stringRep()
+
+    def updatePath(self):
+        self.dirPath = os.path.join(self.rootDir, self.id)
+        self.direxists = os.path.exists(self.dirPath)
+        return
+
+    def createDir(self):
+        os.mkdir(self.dirPath)
+        self.direxists = True
+        return
+
+    def newTask(self, name, prio, effort, tags):
+        self.name = name
+        self.prio = prio
+        self.effort = effort
+        self.tags = tags
+        self.status = "OPEN"
+        self.description = None
+
+        self.createTemplate()
+        self.id = huuid()
+        self.updatePath()
+        self.createDir()
+        self.makeMarkdown()
+
+    def createTemplate(self):
+        tagsLine = " ".join(self.tags)
+        self.template = f"""# {self.name}
+
+- STATUS:\t OPEN
+- PRIORITY:\t{self.prio} 
+- EFFORT:\t{self.effort}
+
+- tags:\t{tagsLine}
+
+"""
+        return
+
+    def makeMarkdown(self):
+        self.mdPath = os.path.join(self.dirPath, "TASK.md")
+        with open(self.mdPath, "w") as f:
+            f.write(self.template)
+        return
+
+    def parseTask(self, id):
+        taskDir = os.path.join(self.rootDir, id)
+        if os.path.exists(taskDir) and os.path.isdir(taskDir):
+            self.dirPath = taskDir
+            self.direxists = True
+            self.id = id
+            self.mdPath = os.path.join(self.dirPath, "TASK.md")
+
+            if os.path.exists(self.mdPath):
+                logging.debug("Markdown found.")
+                self.parseMarkdown(self.mdPath)
+
+            else:
+                logging.fatal(f"No markdown file found at {self.mdPath}")
+                return False
+
+            return True
+        else:
+            logging.fatal(f"Task Dir does not exist or is not a directory: {taskDir}.")
+            return False
+
+    def parseMarkdown(self, mdPath):
+        with open(mdPath) as f:
+            lines = f.readlines()
+
+        try:
+            self.status = lines[2].split()[-1].strip()
+        except:
+            self.status = "OPEN"
+            logging.fatal("Error parsing status")
+
+        try:
+            self.prio = int(lines[3].split()[-1])
+            logging.debug(f"Parsed Prio: {self.prio}")
+        except:
+            logging.fatal(f"Error parsing priority: {lines}")
+            self.prio = 99
+
+        try:
+            self.effort = int(lines[4].split()[-1])
+            logging.debug(f"Parsed Effort: {self.effort}")
+        except:
+            logging.fatal(f"Error parsing effort: {lines}")
+            self.effort = 99
+
+        try:
+            self.tags = lines[6].split()[2:]
+
+            logging.debug(f"Parsed Tags: {self.tags}")
+        except:
+            logging.fatal(f"Error parsing tags: {lines}")
+            self.tags = []
+
+        try:
+            self.name = str(lines[0]).rstrip().strip().strip("# ")
+        except:
+            logging.fatal(f"Error parsing Name: {lines[0]}")
+            self.name = None
+        try:
+            self.description = "\r".join(lines[7:]).rstrip().strip()
+        except:
+            logging.fatal("Error Parsing Description.")
+            self.description = None
+        return
+
+
+if __name__ == "__main__":
+    # T = Task(".", id="jp")
+    # T = Task("./TASKS")
+    # T.newTask("new task", 60, 30, ["bug", "feature"])
+    # T.parseTask("20261213-16_8_47")
+    tm = TaskManager("./TASKS")
