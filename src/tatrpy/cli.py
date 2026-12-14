@@ -30,6 +30,14 @@ def main():
     parser_plt = subparsers.add_parser("plt")
     parser_plt = subparsers.add_parser("init")
 
+    parser_ls.add_argument(
+        "-a",
+        "--all",
+        help="show all tasks, also closed ones.",
+        dest="all",
+        action="store_true",
+    )
+
     args = parser.parse_args()
 
     mode = args.mode
@@ -48,7 +56,7 @@ def main():
 
         TM = tl.TaskManager(tasksdir)
         # TM.printList()
-        TM.prettyPrint()
+        TM.prettyPrint(filterClosed=not args.all)
 
     elif mode == "new":
         print(args.tags)

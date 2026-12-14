@@ -5,7 +5,7 @@ from typing import override
 import pandas as pd
 import plotext as plt
 import numpy as np
-
+from pathlib import Path
 
 from rich.console import Console
 from rich.table import Table
@@ -48,10 +48,6 @@ def makeTask(name, priority, tags):
     """
     Creates a new task
     """
-    return
-
-
-def closeTask():
     return
 
 
@@ -102,7 +98,7 @@ class TaskManager:
         print(self.df.sort_values(["prio", "id"], ascending=[False, True]))
         return
 
-    def prettyPrint(self):
+    def prettyPrint(self, filterClosed=True):
         console = Console()
         maxChars = 30
 
@@ -140,15 +136,18 @@ class TaskManager:
                         style = "bold red"
                     else:
                         style = "yellow"
+                    thisStatus = value
                 if col == "prio":
                     if int(value) > 70:
                         style = "red"
                 else:
                     style = "white"
-
                 cells.append(Text(text, style=style))
-
-            table.add_row(*cells)
+            if filterClosed:
+                if thisStatus.strip().lower() == "open":
+                    table.add_row(*cells)
+            else:
+                table.add_row(*cells)
 
         console.print(table)
         return
@@ -156,6 +155,7 @@ class TaskManager:
     def plotScatter(self):
         fig = plt.figure
         fig.theme("dark")
+        fig.plot_size(80, 25)
         yArr = np.array(self.df.prio)
         xArr = np.array(self.df.effort)
 
@@ -230,6 +230,27 @@ class Task:
         self.updatePath()
         self.createDir()
         self.makeMarkdown()
+
+    def close(self):
+
+        file_path = Path(self.mdPath)
+
+        old_line = "- STATUS:\t OPEN"
+        new_line = "- STATUS:\t CLOSED"
+
+        content = file_path.read_text(encoding="utf-8")
+
+        # Ensure the line exists exactly once
+        if content.count(old_line) != 1:
+            raise ValueError("Expected exactly one occurrence of the old line.")
+
+        # Replace only the specified text
+        updated_content = content.replace(old_line, new_line, 1)
+
+        # Write the updated content
+        file_path.write_text(updated_content, encoding="utf-8")
+        self.status = "CLOSED"
+        return
 
     def createTemplate(self):
         tagsLine = " ".join(self.tags)
