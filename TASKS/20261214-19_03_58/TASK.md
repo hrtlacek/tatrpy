@@ -1,6 +1,6 @@
 # something
 
-- STATUS:	 OPEN
+- STATUS:	 CLOSED
 - PRIORITY:	50 
 - TAGS:	feat two
 - EFFORT:	70

@@ -1,6 +1,6 @@
 # tag filters
 
-- STATUS:	 OPEN
+- STATUS:	 CLOSED
 - PRIORITY:	80 
 - TAGS:	feat
 - EFFORT:	30
