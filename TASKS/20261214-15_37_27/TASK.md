@@ -2,8 +2,8 @@
 
 - STATUS:	 CLOSED
 - PRIORITY:	90 
+- tags:	feat
 - EFFORT:	30
 
-- tags:	feat
 
 again and again

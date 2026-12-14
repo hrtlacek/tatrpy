@@ -1,9 +1,9 @@
 # tatr compat
 
-- STATUS:	 OPEN
+- STATUS:	 CLOSED
 - PRIORITY:	70 
+- tags:	feat
 - EFFORT:	70
 
-- tags:	feat
 
 be able to parse a tatr based directory, check compatibility.

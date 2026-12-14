@@ -4,6 +4,7 @@ import glob
 import datetime
 import argparse
 import sys
+from pathlib import Path
 
 # import tatrlib as tl
 from tatrpy import tatrlib as tl
@@ -26,14 +27,25 @@ def main():
     parser_new.add_argument("-e", "--eff", help="Set effort", dest="effort", type=int)
     parser_new.add_argument("name")
 
-    parser_ls = subparsers.add_parser("ls")
-    parser_plt = subparsers.add_parser("plt")
-    parser_init = subparsers.add_parser("init")
-    parser_close = subparsers.add_parser("close")
-    parser_search = subparsers.add_parser("search")
+    parser_ls = subparsers.add_parser("ls", help="List Tasks")
+    parser_plt = subparsers.add_parser(
+        "plt", help="plot priority and effort for tasks in terminal"
+    )
+    parser_init = subparsers.add_parser("init", help="Initialize TASKS directory")
+    parser_close = subparsers.add_parser(
+        "close", help="Close a task by searchterm or folder"
+    )
+    parser_search = subparsers.add_parser(
+        "search", help="Search for a task by keyword."
+    )
+
+    parser_show = subparsers.add_parser("show")  # show a task
+    parser_show.add_argument("term", help="search term to look for.")
 
     parser_search.add_argument("term", help="search term to look for.")
-    parser_close.add_argument("id", help="exact id of task to close.")
+    parser_close.add_argument(
+        "term", help="folder of task or search term of task to close."
+    )
 
     parser_ls.add_argument(
         "-a",
@@ -54,7 +66,7 @@ def main():
         logging.debug("Is tatr dir.")
         tasksdir = os.path.join(cwd, tasksdir)
 
-    if mode in ["ls", "plt", "search", "close"]:
+    if mode in ["ls", "plt", "search", "close", "show"]:
         if not isTatrDir:
             logging.fatal("not a tatr directory.")
             sys.exit()
@@ -84,12 +96,19 @@ def main():
         sys.exit()
 
     elif mode == "close":
-        taskId = args.id
-        T = tl.Task(tasksdir, id=taskId)
-        T.close()
+        T, unique = TM.fuzzyGetTask(args.term)
+        if unique:
+            T.close()
+        else:
+            print("Not a unique search.")
+
     elif mode == "search":
         result = TM.search(args.term)
         print(result)
+
+    elif mode == "show":
+        T, _ = TM.fuzzyGetTask(args.term)
+        T.show()
 
 
 if __name__ == "__main__":

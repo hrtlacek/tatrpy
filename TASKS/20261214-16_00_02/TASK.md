@@ -2,8 +2,8 @@
 
 - STATUS:	 OPEN
 - PRIORITY:	80 
+- tags:	feat
 - EFFORT:	30
 
-- tags:	feat
 
 ability to re-open a task

@@ -1,6 +1,6 @@
 # Tatrpy
 
-A Task Tracker based on: https://github.com/tsoding/tatr
+A Task Tracker in python inspired by: https://github.com/tsoding/tatr
 
 ![example image](image.png)
 

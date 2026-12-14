@@ -10,6 +10,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.table import Table
 from rich.text import Text
+from rich.markdown import Markdown
 
 # logging.basicConfig(level=logging.DEBUG)
 
@@ -44,11 +45,13 @@ def checkIfTatrFolder(folder):
         return False, ""
 
 
-def makeTask(name, priority, tags):
-    """
-    Creates a new task
-    """
-    return
+def getLastDir(path):
+    p = Path(path.rstrip("/"))
+
+    if p.suffix:
+        p = p.parent
+
+    return p.name
 
 
 def searchTask():
@@ -107,6 +110,25 @@ class TaskManager:
         result = self.df[mask]
 
         return result
+
+    def fuzzyGetTask(self, term):
+        isDir = os.path.isdir(term)
+        if isDir:
+            id = getLastDir(term)
+            T = Task(self.rootDir, id)
+            unique = True
+            return T, unique
+        else:
+            result = self.search(term)
+            if len(result) > 1:
+                print("More than 1 search result!")
+                print(result)
+                unique = False
+            else:
+                unique = True
+            id = result.iloc[0]["id"]
+            T = Task(self.rootDir, id)
+            return T, unique
 
     def prettyPrint(self, filterClosed=True):
         console = Console()
@@ -242,6 +264,13 @@ class Task:
         self.createDir()
         self.makeMarkdown()
 
+    def show(self):
+        console = Console()
+        with open(self.mdPath) as f:
+            renderable_markup = Markdown(f.read())
+            console.print(renderable_markup)
+        return
+
     def close(self):
 
         file_path = Path(self.mdPath)
@@ -269,9 +298,9 @@ class Task:
 
 - STATUS:\t OPEN
 - PRIORITY:\t{self.prio} 
+- TAGS:\t{tagsLine}
 - EFFORT:\t{self.effort}
 
-- tags:\t{tagsLine}
 
 """
         return
@@ -321,14 +350,14 @@ class Task:
             self.prio = 99
 
         try:
-            self.effort = int(lines[4].split()[-1])
+            self.effort = int(lines[5].split()[-1])
             logging.debug(f"Parsed Effort: {self.effort}")
         except:
-            logging.fatal(f"Error parsing effort: {lines}")
+            logging.debug(f"Error parsing effort: {lines}")
             self.effort = 99
 
         try:
-            self.tags = lines[6].split()[2:]
+            self.tags = lines[4].split()[2:]
 
             logging.debug(f"Parsed Tags: {self.tags}")
         except:
@@ -341,7 +370,7 @@ class Task:
             logging.fatal(f"Error parsing Name: {lines[0]}")
             self.name = None
         try:
-            self.description = "\r".join(lines[7:]).rstrip().strip()
+            self.description = "\r".join(lines[6:]).rstrip().strip()
         except:
             logging.fatal("Error Parsing Description.")
             self.description = None
