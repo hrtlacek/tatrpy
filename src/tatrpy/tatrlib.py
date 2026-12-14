@@ -98,6 +98,16 @@ class TaskManager:
         print(self.df.sort_values(["prio", "id"], ascending=[False, True]))
         return
 
+    def search(self, term):
+        mask = (
+            self.df.astype(str)
+            .apply(lambda col: col.str.contains(term, case=False, na=False))
+            .any(axis=1)
+        )
+        result = self.df[mask]
+
+        return result
+
     def prettyPrint(self, filterClosed=True):
         console = Console()
         maxChars = 30
@@ -191,8 +201,9 @@ class Task:
             self.dirPath = os.path.join(self.rootDir, self.id)
             self.direxists = os.path.exists(self.dirPath)
             logging.debug("Path exists: " + str(self.direxists))
-            if not self.direxists:
-                self.createDir()
+            self.parseTask(id)
+            # if not self.direxists:
+            #    self.createDir()
         return
 
     def stringRep(self) -> str:

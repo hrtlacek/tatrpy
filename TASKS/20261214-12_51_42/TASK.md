@@ -1,6 +1,6 @@
 # search tasks
 
-- STATUS:	 OPEN
+- STATUS:	 CLOSED
 - PRIORITY:	90 
 - EFFORT:	70
 

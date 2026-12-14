@@ -28,7 +28,12 @@ def main():
 
     parser_ls = subparsers.add_parser("ls")
     parser_plt = subparsers.add_parser("plt")
-    parser_plt = subparsers.add_parser("init")
+    parser_init = subparsers.add_parser("init")
+    parser_close = subparsers.add_parser("close")
+    parser_search = subparsers.add_parser("search")
+
+    parser_search.add_argument("term", help="search term to look for.")
+    parser_close.add_argument("id", help="exact id of task to close.")
 
     parser_ls.add_argument(
         "-a",
@@ -49,13 +54,13 @@ def main():
         logging.debug("Is tatr dir.")
         tasksdir = os.path.join(cwd, tasksdir)
 
-    if mode == "ls":
+    if mode in ["ls", "plt", "search", "close"]:
         if not isTatrDir:
             logging.fatal("not a tatr directory.")
             sys.exit()
-
         TM = tl.TaskManager(tasksdir)
-        # TM.printList()
+
+    if mode == "ls":
         TM.prettyPrint(filterClosed=not args.all)
 
     elif mode == "new":
@@ -67,7 +72,6 @@ def main():
         print(T)
 
     elif mode == "plt":
-        TM = tl.TaskManager(tasksdir)
         TM.plotScatter()
 
     elif mode == "init":
@@ -78,6 +82,14 @@ def main():
             print("TASKS directory seems to exist already. Exiting.")
 
         sys.exit()
+
+    elif mode == "close":
+        taskId = args.id
+        T = tl.Task(tasksdir, id=taskId)
+        T.close()
+    elif mode == "search":
+        result = TM.search(args.term)
+        print(result)
 
 
 if __name__ == "__main__":
