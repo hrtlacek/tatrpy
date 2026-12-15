@@ -6,7 +6,6 @@ import argparse
 import sys
 from pathlib import Path
 
-# import tatrlib as tl
 from tatrpy import tatrlib as tl
 import subprocess
 import time
@@ -48,6 +47,21 @@ def main():
     parser_show.add_argument("term", help="search term to look for.")
 
     parser_search.add_argument("term", help="search term to look for.")
+    parser_search.add_argument(
+        "-o",
+        "--open",
+        help="show only open tasks",
+        dest="searchOpen",
+        action="store_true",
+    )
+    parser_search.add_argument(
+        "-c",
+        "--closed",
+        help="show only closed tasks",
+        dest="searchClosed",
+        action="store_true",
+    )
+
     parser_close.add_argument(
         "term", help="folder of task or search term of task to close."
     )
@@ -133,8 +147,9 @@ def main():
             print("Not a unique search.")
 
     elif mode == "search":
-        result = TM.search(args.term)
-        print(result)
+        result = TM.search(args.term, open=args.searchOpen, closed=args.searchClosed)
+        TM.prettyPrint(df=result, filterClosed=False)
+        # print(result)
 
     elif mode == "show":
         T, _ = TM.fuzzyGetTask(args.term)

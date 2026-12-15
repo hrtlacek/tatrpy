@@ -110,14 +110,21 @@ class TaskManager:
                 allTags.append(t)
         return list(set(allTags))
 
-    def search(self, term):
+    def search(self, term, open=None, closed=None):
         mask = (
             self.df.astype(str)
             .apply(lambda col: col.str.contains(term, case=False, na=False))
             .any(axis=1)
         )
         result = self.df[mask]
+        if open:
+            openMask = result.status == "OPEN"
+            result = result[openMask]
+        if closed:
+            closedMask = result.status == "CLOSED"
+            result = result[closedMask]
 
+        #        self.prettyPrint(df=result, filterClosed=False)
         return result
 
     def fuzzyGetTask(self, term):
@@ -139,9 +146,13 @@ class TaskManager:
             T = Task(self.rootDir, id)
             return T, unique
 
-    def prettyPrint(self, filterClosed=True, N=None, sortBy=None, filterTag=None):
+    def prettyPrint(
+        self, filterClosed=True, N=None, sortBy=None, filterTag=None, df=None
+    ):
         console = Console()
         maxChars = 30
+        if df is None:
+            df = self.df
 
         table = Table(
             show_header=True,
@@ -152,9 +163,9 @@ class TaskManager:
         )
 
         if sortBy is not None:
-            sortedDf = self.df.sort_values([sortBy], ascending=[False])
+            sortedDf = df.sort_values([sortBy], ascending=[False])
         else:
-            sortedDf = self.df.sort_values(["prio", "id"], ascending=[False, True])
+            sortedDf = df.sort_values(["prio", "id"], ascending=[False, True])
 
         # if N is not None:
         #    sortedDf = sortedDf.iloc[0:N]

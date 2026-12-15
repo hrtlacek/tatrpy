@@ -1,6 +1,6 @@
 # nicer output for search
 
-- STATUS:	 OPEN
+- STATUS:	 CLOSED
 - PRIORITY:	80 
 - tags:	feat
 - EFFORT:	30
