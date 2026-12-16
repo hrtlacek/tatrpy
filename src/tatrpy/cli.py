@@ -11,6 +11,9 @@ import subprocess
 import time
 
 
+EDITOR_PATH = "/usr/bin/nvim"
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="tatrpy", description="tasktracker in python", epilog="Based on tatr."
@@ -33,11 +36,16 @@ def main():
         "plt", help="plot priority and effort for tasks in terminal"
     )
     parser_init = subparsers.add_parser("init", help="Initialize TASKS directory")
+
     parser_close = subparsers.add_parser(
         "close", help="Close a task by searchterm (can be id) or folder"
     )
     parser_search = subparsers.add_parser(
         "search", help="Search for a task by keyword."
+    )
+
+    parser_edit = subparsers.add_parser(
+        "edit", help="Edit a task by searchterm (can be id) or folder"
     )
 
     parser_show = subparsers.add_parser(
@@ -64,6 +72,9 @@ def main():
 
     parser_close.add_argument(
         "term", help="folder of task or search term of task to close."
+    )
+    parser_edit.add_argument(
+        "term", help="folder of task or search term of task to edit."
     )
 
     parser_ls.add_argument(
@@ -102,7 +113,7 @@ def main():
         logging.debug("Is tatr dir.")
         tasksdir = os.path.join(cwd, tasksdir)
 
-    if mode in ["ls", "plt", "search", "close", "show"]:
+    if mode in ["ls", "plt", "search", "close", "show", "edit"]:
         if not isTatrDir:
             logging.fatal("not a tatr directory.")
             sys.exit()
@@ -124,7 +135,7 @@ def main():
     elif mode == "new":
         T = tl.Task(tasksdir)
         T.newTask(args.name, args.prio, args.effort, args.tags)
-        subprocess.run(["/usr/bin/nvim", T.mdPath])
+        subprocess.run([EDITOR_PATH, T.mdPath])
         print(T)
 
     elif mode == "plt":
@@ -145,6 +156,10 @@ def main():
             T.close()
         else:
             print("Not a unique search.")
+
+    elif mode == "edit":
+        T, unique = TM.fuzzyGetTask(args.term)
+        subprocess.run([EDITOR_PATH, T.mdPath])
 
     elif mode == "search":
         result = TM.search(args.term, open=args.searchOpen, closed=args.searchClosed)
