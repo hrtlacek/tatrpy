@@ -101,6 +101,12 @@ class TaskManager:
         print(self.df.sort_values(["prio", "id"], ascending=[False, True]))
         return
 
+    def printAllTags(self) -> None:
+        tags = self.getAllTags()
+        for t in tags:
+            print(t)
+        return
+
     def getAllTags(self) -> list:
         allTags = []
 
@@ -404,6 +410,7 @@ class Task:
             else:  # support for current space divided tags.
                 self.tags = tagLine.split()[2:]
 
+            self.tags = [x.lower() for x in self.tags]
             logging.debug(f"Parsed Tags: {self.tags}")
         except:
             logging.fatal(f"Error parsing tags: {lines}")

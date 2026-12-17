@@ -100,6 +100,7 @@ def main():
         type=int,
         dest="numRows",
     )
+
     parser_ls.add_argument("-f", "--filter", help="filter by tag", dest="filterTag")
 
     args = parser.parse_args()
