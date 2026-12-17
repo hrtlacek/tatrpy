@@ -110,6 +110,18 @@ class TaskManager:
                 allTags.append(t)
         return list(set(allTags))
 
+    def printAllTaskIDs(self) -> None:
+        allIDs = list(self.df["id"])
+        for id in allIDs:
+            print(id)
+        return
+
+    def printAllTags(self) -> None:
+        tags = self.getAllTags()
+        for t in tags:
+            print(t)
+        return
+
     def search(self, term, open=None, closed=None):
         mask = (
             self.df.astype(str)
@@ -288,13 +300,13 @@ class Task:
         self.direxists = True
         return
 
-    def newTask(self, name, prio, effort, tags):
+    def newTask(self, name, prio, effort, tags, desc=None):
         self.name = name
         self.prio = prio
         self.effort = effort
         self.tags = tags
         self.status = "OPEN"
-        self.description = None
+        self.description = desc
 
         self.createTemplate()
         self.id = huuid()
@@ -339,8 +351,9 @@ class Task:
 - TAGS:\t{tagsLine}
 - EFFORT:\t{self.effort}
 
-
 """
+        if self.description is not None:
+            self.template = self.template + str(self.description)
         return
 
     def makeMarkdown(self):

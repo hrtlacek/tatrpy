@@ -1,6 +1,6 @@
 # edit via fuzzy command
 
-- STATUS:	 OPEN
+- STATUS:	 CLOSED
 - PRIORITY:	80 
 - TAGS:	feat
 - EFFORT:	10

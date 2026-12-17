@@ -29,6 +29,14 @@ def main():
     )
     parser_new.add_argument("-p", "--prio", help="Set priority", dest="prio", type=int)
     parser_new.add_argument("-e", "--eff", help="Set effort", dest="effort", type=int)
+    parser_new.add_argument(
+        "-d",
+        "--desc",
+        help="Directly provide description instead of opening editor.",
+        dest="description",
+        type=str,
+    )
+
     parser_new.add_argument("name")
 
     parser_ls = subparsers.add_parser("ls", help="List Tasks")
@@ -51,7 +59,26 @@ def main():
     parser_show = subparsers.add_parser(
         "show",
         help="Show a task's markdown rendered in terminal. Use keyword, id or folder to pick.",
-    )  # show a task
+    )
+
+    parser_hist = subparsers.add_parser("hist", help="inspect recent changes")
+    parser_mach = subparsers.add_parser(
+        "mach", help="more machine friendly output listings"
+    )
+    parser_mach.add_argument(
+        "-t",
+        "--tags",
+        action="store_true",
+        dest="machTags",
+        help="list available tags in machine readable form",
+    )
+    parser_mach.add_argument(
+        "-i",
+        "--ids",
+        action="store_true",
+        dest="machIds",
+        help="list available task IDs in machine readable form",
+    )
     parser_show.add_argument("term", help="search term to look for.")
 
     parser_search.add_argument("term", help="search term to look for.")
@@ -113,7 +140,7 @@ def main():
         logging.debug("Is tatr dir.")
         tasksdir = os.path.join(cwd, tasksdir)
 
-    if mode in ["ls", "plt", "search", "close", "show", "edit"]:
+    if mode in ["ls", "plt", "search", "close", "show", "edit", "mach", "hist"]:
         if not isTatrDir:
             logging.fatal("not a tatr directory.")
             sys.exit()
@@ -134,9 +161,15 @@ def main():
 
     elif mode == "new":
         T = tl.Task(tasksdir)
-        T.newTask(args.name, args.prio, args.effort, args.tags)
-        subprocess.run([EDITOR_PATH, T.mdPath])
-        print(T)
+        if args.description is None:
+            T.newTask(args.name, args.prio, args.effort, args.tags)
+            subprocess.run([EDITOR_PATH, T.mdPath])
+            print(T)
+        else:
+            T.newTask(
+                args.name, args.prio, args.effort, args.tags, desc=args.description
+            )
+            print(T)
 
     elif mode == "plt":
         TM.plotScatter()
@@ -169,6 +202,12 @@ def main():
     elif mode == "show":
         T, _ = TM.fuzzyGetTask(args.term)
         T.show()
+
+    elif mode == "mach":
+        if args.machTags:
+            TM.printAllTags()
+        elif args.machIds:
+            TM.printAllTaskIDs()
 
 
 if __name__ == "__main__":
