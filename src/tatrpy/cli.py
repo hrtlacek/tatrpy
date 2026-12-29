@@ -144,7 +144,7 @@ def main():
         logging.debug("Is tatr dir.")
         tasksdir = os.path.join(cwd, tasksdir)
 
-    if mode in ["ls", "plt", "search", "close", "show", "edit", "mach", "hist"]:
+    if mode in ["new", "ls", "plt", "search", "close", "show", "edit", "mach", "hist"]:
         if not isTatrDir:
             logging.fatal("not a tatr directory.")
             sys.exit()
