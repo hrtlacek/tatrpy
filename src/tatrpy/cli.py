@@ -27,8 +27,12 @@ def main():
     parser_new.add_argument(
         "-t", "--tag", action="append", help="Add a tag", dest="tags"
     )
-    parser_new.add_argument("-p", "--prio", help="Set priority", dest="prio", type=int)
-    parser_new.add_argument("-e", "--eff", help="Set effort", dest="effort", type=int)
+    parser_new.add_argument(
+        "-p", "--prio", help="Set priority", dest="prio", type=int, default=99
+    )
+    parser_new.add_argument(
+        "-e", "--eff", help="Set effort", dest="effort", type=int, default=99
+    )
     parser_new.add_argument(
         "-d",
         "--desc",
@@ -141,7 +145,7 @@ def main():
         logging.debug("Is tatr dir.")
         tasksdir = os.path.join(cwd, tasksdir)
 
-    if mode in ["ls", "plt", "search", "close", "show", "edit", "mach", "hist"]:
+    if mode in ["new", "ls", "plt", "search", "close", "show", "edit", "mach", "hist"]:
         if not isTatrDir:
             logging.fatal("not a tatr directory.")
             sys.exit()
