@@ -27,8 +27,12 @@ def main():
     parser_new.add_argument(
         "-t", "--tag", action="append", help="Add a tag", dest="tags"
     )
-    parser_new.add_argument("-p", "--prio", help="Set priority", dest="prio", type=int)
-    parser_new.add_argument("-e", "--eff", help="Set effort", dest="effort", type=int)
+    parser_new.add_argument(
+        "-p", "--prio", help="Set priority", dest="prio", type=int, default=99
+    )
+    parser_new.add_argument(
+        "-e", "--eff", help="Set effort", dest="effort", type=int, default=99
+    )
     parser_new.add_argument(
         "-d",
         "--desc",
